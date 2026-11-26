@@ -1,0 +1,4 @@
+# Build output (publish the installer through GitHub Releases instead)
+build/
+dist/
+*.pdb

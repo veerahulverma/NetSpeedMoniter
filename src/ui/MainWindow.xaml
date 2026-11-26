@@ -1,0 +1,1004 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        Title="NetSpeed Monitor" Width="1080" Height="740" MinWidth="700" MinHeight="520"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
+        TextOptions.TextFormattingMode="Ideal">
+  <Window.Resources>
+    <!--SHARED-->
+
+    <!-- responsive switches (changed from code) -->
+    <Visibility x:Key="WideOnly">Visible</Visibility>
+    <sys:Int32 x:Key="MetricsCol">2</sys:Int32>
+    <sys:Int32 x:Key="MetricsRow">0</sys:Int32>
+    <sys:Int32 x:Key="MetricsColSpan">1</sys:Int32>
+    <Thickness x:Key="MetricsMargin">16,0,0,0</Thickness>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition x:Name="NavCol" Width="248"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- ===================== SIDEBAR MENU ===================== -->
+    <DockPanel Grid.Column="0" Margin="10,8,6,10">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,10,0,22">
+        <Image x:Name="AppLogo" Width="28" Height="28"/>
+        <TextBlock x:Name="AppTitle" Text="NetSpeed Monitor" FontFamily="{StaticResource DisplayFont}" FontSize="15" FontWeight="SemiBold"
+                   VerticalAlignment="Center" Margin="12,0,0,0"/>
+      </StackPanel>
+      <TextBlock x:Name="NavFooter" DockPanel.Dock="Bottom" Style="{StaticResource Caption}" Margin="14,0,0,4" Text="Version"/>
+      <StackPanel x:Name="NavPanel">
+        <RadioButton x:Name="NavDashboard" Style="{StaticResource Nav}" Tag="&#xE80F;" Content="Dashboard"/>
+        <RadioButton x:Name="NavSpeed" Style="{StaticResource Nav}" Tag="&#xEC4A;" Content="Speed test"/>
+        <RadioButton x:Name="NavConnections" Style="{StaticResource Nav}" Tag="&#xE839;" Content="Connections"/>
+        <RadioButton x:Name="NavCombined" Style="{StaticResource Nav}" Tag="&#xE8CB;" Content="Combined internet"/>
+        <RadioButton x:Name="NavAdBlock" Style="{StaticResource Nav}" Tag="&#xEA18;" Content="Ad blocker"/>
+        <RadioButton x:Name="NavDns" Style="{StaticResource Nav}" Tag="&#xE774;" Content="DNS"/>
+        <RadioButton x:Name="NavSettings" Style="{StaticResource Nav}" Tag="&#xE713;" Content="Settings"/>
+        <RadioButton x:Name="NavAbout" Style="{StaticResource Nav}" Tag="&#xE946;" Content="About"/>
+      </StackPanel>
+    </DockPanel>
+
+    <!-- ===================== PAGES ===================== -->
+    <ScrollViewer x:Name="Scroller" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <Grid x:Name="Pages" Margin="20,22,28,28" MaxWidth="1120" HorizontalAlignment="Stretch">
+
+        <!-- ========== DASHBOARD ========== -->
+        <StackPanel x:Name="PageDashboard">
+          <TextBlock Style="{StaticResource H1}" Text="Dashboard"/>
+          <TextBlock x:Name="DashSub" Style="{StaticResource Sub}" Text="Checking your connection..."/>
+
+          <UniformGrid x:Name="StatGrid" Columns="3" Margin="-6,18,-6,0">
+            <Border Style="{StaticResource Card}" Margin="6">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                  <Border Style="{StaticResource Chip}" Background="{DynamicResource DownSoftBrush}">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE896;" Foreground="{DynamicResource DownBrush}"/>
+                  </Border>
+                  <TextBlock Text="Download" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{DynamicResource MutedBrush}"/>
+                </StackPanel>
+                <TextBlock x:Name="DashDown" Style="{StaticResource Big}" Text="0 B/s"/>
+                <TextBlock x:Name="DashDownPeak" Style="{StaticResource Caption}" Text="Peak -"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="6">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                  <Border Style="{StaticResource Chip}" Background="{DynamicResource UpSoftBrush}">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE898;" Foreground="{DynamicResource UpBrush}"/>
+                  </Border>
+                  <TextBlock Text="Upload" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{DynamicResource MutedBrush}"/>
+                </StackPanel>
+                <TextBlock x:Name="DashUp" Style="{StaticResource Big}" Text="0 B/s"/>
+                <TextBlock x:Name="DashUpPeak" Style="{StaticResource Caption}" Text="Peak -"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="6">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                  <Border Style="{StaticResource Chip}">
+                    <TextBlock x:Name="DashConnIcon" Style="{StaticResource Icon}" Text="&#xE839;" Foreground="{DynamicResource AccentBrush}"/>
+                  </Border>
+                  <TextBlock Text="Latency" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{DynamicResource MutedBrush}"/>
+                </StackPanel>
+                <TextBlock x:Name="DashPing" Style="{StaticResource Big}" Text="-"/>
+                <TextBlock x:Name="DashConn" Style="{StaticResource Caption}" Text="-"/>
+              </StackPanel>
+            </Border>
+          </UniformGrid>
+
+          <Border Style="{StaticResource Card}" Margin="0,6,0,0">
+            <Grid>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Ellipse Width="8" Height="8" Fill="{DynamicResource DownBrush}" VerticalAlignment="Center"/>
+                  <TextBlock Text="Download" Style="{StaticResource Caption}" Margin="6,0,16,0" VerticalAlignment="Center"/>
+                  <Ellipse Width="8" Height="8" Fill="{DynamicResource UpBrush}" VerticalAlignment="Center"/>
+                  <TextBlock Text="Upload" Style="{StaticResource Caption}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Style="{StaticResource CardTitle}" Text="Live traffic"/>
+                  <TextBlock Style="{StaticResource Caption}" Text="Last 60 seconds, all connections" Margin="0,2,0,0"/>
+                </StackPanel>
+              </DockPanel>
+              <Border x:Name="GraphHost" Grid.Row="1" Height="210" Margin="0,16,0,0"/>
+            </Grid>
+          </Border>
+
+          <UniformGrid x:Name="DashBottom" Columns="2" Margin="-6,6,-6,0">
+            <Border Style="{StaticResource Card}" Margin="6">
+              <StackPanel>
+                <TextBlock Style="{StaticResource CardTitle}" Text="This session"/>
+                <Grid Margin="0,14,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource Caption}" Text="Downloaded"/>
+                    <TextBlock x:Name="DashSessDown" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold" Margin="0,4,0,0" Text="0 B"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Style="{StaticResource Caption}" Text="Uploaded"/>
+                    <TextBlock x:Name="DashSessUp" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold" Margin="0,4,0,0" Text="0 B"/>
+                  </StackPanel>
+                </Grid>
+                <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                  <Button x:Name="DashSpeedBtn" Style="{StaticResource Accent}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Style="{StaticResource Icon}" Text="&#xEC4A;" FontSize="14" Margin="0,0,8,0"/>
+                      <TextBlock Text="Run speed test"/>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="DashConnBtn" Style="{StaticResource Btn}" Content="Connections" Margin="8,0,0,0"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="6">
+              <StackPanel>
+                <TextBlock Style="{StaticResource CardTitle}" Text="Recent activity"/>
+                <ItemsControl x:Name="DashLog" Margin="0,10,0,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding}" Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,3" TextTrimming="CharacterEllipsis"/>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </UniformGrid>
+        </StackPanel>
+
+        <!-- ========== SPEED TEST ========== -->
+        <StackPanel x:Name="PageSpeed" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource H1}" Text="Speed test"/>
+          <TextBlock Style="{StaticResource Sub}" Text="Measures ping, download and upload for every connected network separately. Server: Cloudflare."/>
+          <Border Style="{StaticResource Card}" Margin="0,18,0,0" Padding="24,20">
+            <StackPanel>
+              <Border x:Name="GaugeHost" Height="290"/>
+              <Button x:Name="SpeedStart" Style="{StaticResource Accent}" HorizontalAlignment="Center" MinWidth="170" Height="40" Margin="0,6,0,4">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock x:Name="SpeedStartIcon" Style="{StaticResource Icon}" Text="&#xE768;" FontSize="13" Margin="0,0,8,0"/>
+                  <TextBlock x:Name="SpeedStartText" Text="Start test"/>
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Border>
+          <TextBlock Style="{StaticResource Section}" Text="Results"/>
+          <ItemsControl x:Name="SpeedResults">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="16,14" BorderBrush="{Binding Border}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Border Style="{StaticResource Chip}"><TextBlock Style="{StaticResource Icon}" Text="{Binding Icon}" Foreground="{DynamicResource AccentBrush}"/></Border>
+                    <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <Border Visibility="{Binding BestVis}" Background="{DynamicResource GoodSoftBrush}" CornerRadius="9" Padding="8,1" Margin="10,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Text="FASTEST" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource GoodBrush}"/>
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Status}" Foreground="{Binding StatusBrush}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="{DynamicResource MetricsCol}" Grid.Row="{DynamicResource MetricsRow}" Grid.ColumnSpan="{DynamicResource MetricsColSpan}"
+                                Margin="{DynamicResource MetricsMargin}" Orientation="Horizontal" VerticalAlignment="Center">
+                      <StackPanel Width="96">
+                        <TextBlock Style="{StaticResource Caption}" Text="PING"/>
+                        <TextBlock Text="{Binding Ping}" FontSize="17" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}"/>
+                      </StackPanel>
+                      <StackPanel Width="120">
+                        <TextBlock Style="{StaticResource Caption}" Text="DOWNLOAD"/>
+                        <TextBlock Text="{Binding Down}" FontSize="17" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" Foreground="{DynamicResource DownBrush}"/>
+                      </StackPanel>
+                      <StackPanel Width="120">
+                        <TextBlock Style="{StaticResource Caption}" Text="UPLOAD"/>
+                        <TextBlock Text="{Binding Up}" FontSize="17" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" Foreground="{DynamicResource UpBrush}"/>
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <DockPanel Margin="2,26,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button x:Name="HistOpen" Style="{StaticResource Btn}" Padding="12,5" FontSize="13">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE8A7;" FontSize="12" Margin="0,0,8,0"/>
+                  <TextBlock Text="Open in Excel"/>
+                </StackPanel>
+              </Button>
+              <Button x:Name="HistClear" Style="{StaticResource Btn}" Padding="12,5" FontSize="13" Margin="8,0,0,0">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" FontSize="12" Margin="0,0,8,0"/>
+                  <TextBlock Text="Clear"/>
+                </StackPanel>
+              </Button>
+            </StackPanel>
+            <TextBlock Text="History" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          </DockPanel>
+          <Border Style="{StaticResource Card}" Padding="0">
+            <StackPanel>
+              <Border Style="{StaticResource Row}" Padding="20,10">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.3*"/><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="80"/><ColumnDefinition Width="110"/><ColumnDefinition Width="100"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Caption}" Text="DATE &amp; TIME"/>
+                  <TextBlock Grid.Column="1" Style="{StaticResource Caption}" Text="CONNECTION"/>
+                  <TextBlock Grid.Column="2" Style="{StaticResource Caption}" Text="PING"/>
+                  <TextBlock Grid.Column="3" Style="{StaticResource Caption}" Text="DOWNLOAD"/>
+                  <TextBlock Grid.Column="4" Style="{StaticResource Caption}" Text="UPLOAD"/>
+                </Grid>
+              </Border>
+              <ItemsControl x:Name="HistList">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Style="{StaticResource Row}" Padding="20,10">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="1.3*"/><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="80"/><ColumnDefinition Width="110"/><ColumnDefinition Width="100"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding When}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                        <TextBlock Grid.Column="2" Text="{Binding PingText}" FontSize="13"/>
+                        <TextBlock Grid.Column="3" Text="{Binding DownText}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource DownBrush}"/>
+                        <TextBlock Grid.Column="4" Text="{Binding UpText}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource UpBrush}"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock x:Name="HistEmpty" Style="{StaticResource Caption}" FontSize="13" Margin="20,16" TextWrapping="Wrap" TextTrimming="None"
+                         Text="No tests yet. Every result is saved here with its date and time."/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ========== CONNECTIONS ========== -->
+        <StackPanel x:Name="PageConnections" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource H1}" Text="Connections"/>
+          <TextBlock Style="{StaticResource Sub}" Text="Put your connections in order of preference. With auto-switch on, Windows always uses the highest one that has working internet, and falls back automatically."/>
+
+          <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <Border Style="{StaticResource Chip}"><TextBlock Style="{StaticResource Icon}" Text="&#xE895;" Foreground="{DynamicResource AccentBrush}"/></Border>
+              <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                <TextBlock Text="Auto-switch" FontWeight="SemiBold"/>
+                <TextBlock x:Name="SwitchStatus" Style="{StaticResource Caption}" Text="" TextWrapping="Wrap" TextTrimming="None" Margin="0,2,0,0"/>
+              </StackPanel>
+              <CheckBox x:Name="AutoSwitchToggle" Grid.Column="2" Style="{StaticResource Toggle}"/>
+            </Grid>
+          </Border>
+
+          <Border x:Name="AdminBar" Background="{DynamicResource WarnSoftBrush}" CornerRadius="8" Padding="16,12" Margin="0,8,0,0">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock Style="{StaticResource Icon}" Text="&#xE7BA;" Foreground="{DynamicResource WarnBrush}"/>
+              <TextBlock Grid.Column="1" Margin="12,0" VerticalAlignment="Center" TextWrapping="Wrap"
+                         Text="Switching connections needs administrator rights. Live speed and speed tests work without it."/>
+              <Button x:Name="AdminBtn" Grid.Column="2" Style="{StaticResource Btn}" Content="Restart as administrator"/>
+            </Grid>
+          </Border>
+
+          <TextBlock Style="{StaticResource Section}" Text="Priority (top = preferred)"/>
+          <ItemsControl x:Name="ConnList">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="14,12">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="28"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Rank}" Foreground="{DynamicResource MutedBrush}" FontWeight="SemiBold" VerticalAlignment="Center" TextAlignment="Center"/>
+                    <Border Grid.Column="1" Style="{StaticResource Chip}" Opacity="{Binding IconOpacity}">
+                      <TextBlock Style="{StaticResource Icon}" Text="{Binding Icon}" Foreground="{DynamicResource AccentBrush}"/>
+                    </Border>
+                    <StackPanel Grid.Column="2" Margin="14,0,8,0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                      <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Border Background="{Binding PillBg}" CornerRadius="9" Padding="8,1" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding PillFg}"/>
+                        </Border>
+                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Visibility="{DynamicResource WideOnly}" Margin="0,0,12,0">
+                      <StackPanel Width="92">
+                        <TextBlock Style="{StaticResource Caption}" Text="DOWN"/>
+                        <TextBlock Text="{Binding Down}" FontWeight="SemiBold" Foreground="{DynamicResource DownBrush}"/>
+                      </StackPanel>
+                      <StackPanel Width="92">
+                        <TextBlock Style="{StaticResource Caption}" Text="UP"/>
+                        <TextBlock Text="{Binding Up}" FontWeight="SemiBold" Foreground="{DynamicResource UpBrush}"/>
+                      </StackPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Button Style="{StaticResource IconBtn}" Uid="up" Tag="{Binding Id}" IsEnabled="{Binding CanUp}" Content="&#xE70E;" ToolTip="Move up"/>
+                      <Button Style="{StaticResource IconBtn}" Uid="down" Tag="{Binding Id}" IsEnabled="{Binding CanDown}" Content="&#xE70D;" ToolTip="Move down"/>
+                      <Button Style="{StaticResource Btn}" Uid="use" Tag="{Binding Id}" IsEnabled="{Binding IsUp}" Content="Use" Padding="14,5" Margin="6,0,0,0"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <!-- ========== COMBINED INTERNET ========== -->
+        <StackPanel x:Name="PageCombined" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource H1}" Text="Combined internet"/>
+          <TextBlock Style="{StaticResource Sub}" Text="Uses all your connected networks at the same time to speed up browsing and downloads."/>
+
+          <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <Border Style="{StaticResource Chip}"><TextBlock Style="{StaticResource Icon}" Text="&#xE8CB;" Foreground="{DynamicResource AccentBrush}"/></Border>
+              <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                <TextBlock Text="Combine connections" FontWeight="SemiBold"/>
+                <TextBlock x:Name="CombStatus" Style="{StaticResource Caption}" Text="Off" TextWrapping="Wrap" TextTrimming="None" Margin="0,2,0,0"/>
+              </StackPanel>
+              <CheckBox x:Name="CombToggle" Grid.Column="2" Style="{StaticResource Toggle}"/>
+            </Grid>
+          </Border>
+
+          <Border x:Name="CombHint" Background="{DynamicResource WarnSoftBrush}" CornerRadius="8" Padding="16,12" Margin="0,8,0,0" Visibility="Collapsed">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" Foreground="{DynamicResource WarnBrush}"/>
+              <TextBlock x:Name="CombHintText" Grid.Column="1" Margin="12,0" VerticalAlignment="Center" TextWrapping="Wrap"
+                         Text="Connect a second network to combine, for example Wi-Fi plus Ethernet, or USB tethering from your phone."/>
+            </Grid>
+          </Border>
+
+          <UniformGrid x:Name="CombStats" Columns="3" Margin="-6,12,-6,0">
+            <Border Style="{StaticResource Card}" Margin="6">
+              <StackPanel>
+                <TextBlock Text="Combined speed" Foreground="{DynamicResource MutedBrush}"/>
+                <TextBlock x:Name="CombSpeed" Style="{StaticResource Big}" Text="0 B/s"/>
+                <TextBlock Style="{StaticResource Caption}" Text="through Combined internet"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="6">
+              <StackPanel>
+                <TextBlock Text="Networks in use" Foreground="{DynamicResource MutedBrush}"/>
+                <TextBlock x:Name="CombNets" Style="{StaticResource Big}" Text="0"/>
+                <TextBlock x:Name="CombNetsSub" Style="{StaticResource Caption}" Text="with working internet"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="6">
+              <StackPanel>
+                <TextBlock Text="Open connections" Foreground="{DynamicResource MutedBrush}"/>
+                <TextBlock x:Name="CombConns" Style="{StaticResource Big}" Text="0"/>
+                <TextBlock Style="{StaticResource Caption}" Text="being balanced right now"/>
+              </StackPanel>
+            </Border>
+          </UniformGrid>
+
+          <TextBlock Style="{StaticResource Section}" Text="Networks"/>
+          <ItemsControl x:Name="CombList">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="14,12">
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Chip}" Opacity="{Binding IconOpacity}">
+                      <TextBlock Style="{StaticResource Icon}" Text="{Binding Icon}" Foreground="{DynamicResource AccentBrush}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0,16,0" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <Border Background="{Binding PillBg}" CornerRadius="9" Padding="8,1" Margin="10,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding PillFg}"/>
+                        </Border>
+                      </StackPanel>
+                      <Grid Height="6" Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding ShareCol}"/><ColumnDefinition Width="{Binding RestCol}"/></Grid.ColumnDefinitions>
+                        <Border Grid.ColumnSpan="2" CornerRadius="3" Background="{DynamicResource ControlBrush}"/>
+                        <Border CornerRadius="3" Background="{DynamicResource AccentBrush}"/>
+                      </Grid>
+                      <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Width="110">
+                      <TextBlock Style="{StaticResource Caption}" Text="SPEED"/>
+                      <TextBlock Text="{Binding Speed}" FontWeight="SemiBold" FontSize="16" FontFamily="{StaticResource DisplayFont}"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Style="{StaticResource Section}" Text="Options"/>
+          <Border Style="{StaticResource Card}" Padding="0">
+            <StackPanel>
+              <Border Style="{StaticResource Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" Width="24"/>
+                  <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Keep each website on one network"/>
+                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" TextTrimming="None"
+                               Text="Recommended. Every part of a website stays on one network for 12 hours, so sites that check your IP keep you signed in. Different websites, tabs and downloads still use all networks; a single website gets one network's speed unless it is in Speed boost sites."/>
+                  </StackPanel>
+                  <CheckBox x:Name="CombSticky" Grid.Column="2" Style="{StaticResource Toggle}"/>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource Row}" BorderThickness="0">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE701;" Width="24"/>
+                  <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Keep Wi-Fi and Ethernet connected together"/>
+                    <TextBlock x:Name="CombDualText" Style="{StaticResource Caption}" TextWrapping="Wrap" TextTrimming="None"
+                               Text="Windows normally disconnects Wi-Fi when a cable is plugged in. Allow both so they can be combined."/>
+                  </StackPanel>
+                  <Button x:Name="CombDual" Grid.Column="2" Style="{StaticResource Btn}" Content="Allow"/>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Style="{StaticResource Section}" Text="Bonding server (one IP + full combined speed)"/>
+          <Border Style="{StaticResource Card}" Padding="0">
+            <StackPanel>
+              <Border Style="{StaticResource Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <Border Style="{StaticResource Chip}"><TextBlock Style="{StaticResource Icon}" Text="&#xE753;" Foreground="{DynamicResource AccentBrush}"/></Border>
+                  <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Use my bonding server" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="BondStatus" Style="{StaticResource Caption}" Text="Off" TextWrapping="Wrap" TextTrimming="None" Margin="0,2,0,0"/>
+                  </StackPanel>
+                  <CheckBox x:Name="BondToggle" Grid.Column="2" Style="{StaticResource Toggle}"/>
+                </Grid>
+              </Border>
+              <StackPanel Margin="20,14,20,18">
+                <TextBlock Style="{StaticResource Caption}" FontSize="13" TextWrapping="Wrap" TextTrimming="None"
+                           Text="Sends every connection over all your networks to your own server, which joins them back together and talks to websites from its one IP. Even a single download gets the combined speed, and websites see only one IP. Turn it off any time to go back to normal Combined internet. If the server can't be reached, normal Combined internet is used automatically."/>
+                <Grid Margin="0,14,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="1.4*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <StackPanel Margin="0,0,8,0">
+                    <TextBlock Style="{StaticResource Caption}" Text="Server address" Margin="2,0,0,4"/>
+                    <TextBox x:Name="BondServer" Style="{StaticResource Input}" Tag="e.g. 140.238.10.20:8443"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Style="{StaticResource Caption}" Text="Password" Margin="2,0,0,4"/>
+                    <PasswordBox x:Name="BondPassword" Style="{StaticResource PwInput}"/>
+                  </StackPanel>
+                </Grid>
+                <TextBlock x:Name="BondMsg" FontSize="12" Margin="2,6,0,0" Visibility="Collapsed" TextWrapping="Wrap"/>
+                <WrapPanel Margin="0,14,0,0">
+                  <Button x:Name="BondSave" Style="{StaticResource Accent}" Margin="0,0,8,8">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="13" Margin="0,0,8,0"/>
+                      <TextBlock Text="Save &amp; connect"/>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="BondScript" Style="{StaticResource Btn}" Margin="0,0,8,8">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Style="{StaticResource Icon}" Text="&#xE74E;" FontSize="13" Margin="0,0,8,0"/>
+                      <TextBlock Text="Save server script..."/>
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="BondCopyCmd" Style="{StaticResource Btn}" Margin="0,0,8,8">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Style="{StaticResource Icon}" Text="&#xE8C8;" FontSize="13" Margin="0,0,8,0"/>
+                      <TextBlock Text="Copy install command"/>
+                    </StackPanel>
+                  </Button>
+                </WrapPanel>
+                <Button x:Name="BondGuideBtn" Style="{StaticResource Link}" Content="How to set up a free server (Oracle Cloud, about 15 minutes)" HorizontalAlignment="Left" Margin="2,2,0,0"/>
+                <Border x:Name="BondGuide" Visibility="Collapsed" Background="{DynamicResource ControlBrush}" CornerRadius="8" Padding="16,12" Margin="0,12,0,0">
+                  <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="Free bonding server with Oracle Cloud (Always Free)"/>
+                    <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="22" FontSize="13">
+                      <Run Text="1.  Sign up at cloud.oracle.com (free; a card is asked only to verify you). Choose home region India South (Hyderabad) or India West (Mumbai)."/>
+                      <LineBreak/><Run Text="2.  Compute > Instances > Create instance. Image: Ubuntu 22.04. Shape: Ampere A1 (up to 4 cores, Always Free). Save the SSH key it offers, then Create."/>
+                      <LineBreak/><Run Text="3.  Open the port: on the instance page click the Subnet > Default Security List > Add Ingress Rule: Source CIDR 0.0.0.0/0, TCP, destination port 8443."/>
+                      <LineBreak/><Run Text="4.  Click 'Save server script...' above, then copy it to the server from a Windows terminal:"/>
+                      <LineBreak/><Run Text="       scp -i KEY_FILE nsm-bond-server.py ubuntu@SERVER_IP:~" FontFamily="Consolas"/>
+                      <LineBreak/><Run Text="5.  Connect (ssh -i KEY_FILE ubuntu@SERVER_IP) and paste the command from 'Copy install command'. It installs the server as an always-on service and opens the port."/>
+                      <LineBreak/><Run Text="6.  Here: enter SERVER_IP:8443 and the same password, click 'Save &amp; connect', and turn on 'Use my bonding server'."/>
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,10,0,0"
+                               Text="Websites will see the server's IP (a data-centre IP in India). Some banks and streaming apps block such IPs; keep them in 'Sites that never use combining' so they always use your normal connection."/>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Style="{StaticResource Section}" Text="Speed boost sites"/>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,0,0,12"
+                         Text="Every connection to these sites is spread over all your networks, so a single site gets the combined speed (for example a browser speed test or a download site). Only add sites you don't log in to."/>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBox x:Name="CombBoostInput" Style="{StaticResource Input}" Tag="Website, e.g. downloads.example.com"/>
+                <Button x:Name="CombBoostAdd" Grid.Column="1" Style="{StaticResource Accent}" Content="Add" Margin="8,0,0,0" MinWidth="90"/>
+              </Grid>
+              <TextBlock x:Name="CombBoostMsg" Foreground="{DynamicResource DangerBrush}" FontSize="12" Margin="2,6,0,0" Visibility="Collapsed"/>
+              <ItemsControl x:Name="CombBoostList" Margin="0,12,0,0">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Background="{DynamicResource ControlBrush}" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="1"
+                            CornerRadius="16" Padding="12,2,4,2" Margin="0,0,8,8">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE945;" FontSize="11" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0"/>
+                        <TextBlock Text="{Binding}" FontSize="13" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource IconBtn}" Uid="rm" Tag="{Binding}" Content="&#xE711;" Width="26" Height="26" FontSize="10" Margin="4,0,0,0" ToolTip="Remove"/>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button x:Name="CombBoostReset" Style="{StaticResource Link}" Content="Restore the default list" HorizontalAlignment="Left" Margin="2,4,0,0"/>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Style="{StaticResource Section}" Text="Sites that never use combining"/>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,0,0,12"
+                         Text="These sites always use your normal connection, so their IP address never changes. Add your bank or any site that signs you out or blocks you while combining is on. Sub-domains are included (adding bank.com also covers login.bank.com)."/>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBox x:Name="CombBypassInput" Style="{StaticResource Input}" Tag="Website, e.g. mybank.com"/>
+                <Button x:Name="CombBypassAdd" Grid.Column="1" Style="{StaticResource Accent}" Content="Add" Margin="8,0,0,0" MinWidth="90"/>
+              </Grid>
+              <TextBlock x:Name="CombBypassMsg" Foreground="{DynamicResource DangerBrush}" FontSize="12" Margin="2,6,0,0" Visibility="Collapsed"/>
+              <WrapPanel x:Name="CombBypassWrap" Margin="0,12,0,0">
+                <ItemsControl x:Name="CombBypassList">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Background="{DynamicResource ControlBrush}" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="1"
+                              CornerRadius="16" Padding="12,2,4,2" Margin="0,0,8,8">
+                        <StackPanel Orientation="Horizontal">
+                          <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0"/>
+                          <TextBlock Text="{Binding}" FontSize="13" VerticalAlignment="Center"/>
+                          <Button Style="{StaticResource IconBtn}" Uid="rm" Tag="{Binding}" Content="&#xE711;" Width="26" Height="26" FontSize="10" Margin="4,0,0,0" ToolTip="Remove"/>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </WrapPanel>
+              <Button x:Name="CombBypassReset" Style="{StaticResource Link}" Content="Restore the default list" HorizontalAlignment="Left" Margin="2,4,0,0"/>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Style="{StaticResource Section}" Text="How it works"/>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock TextWrapping="Wrap" Text="Every new connection from your browser and apps is sent over the least busy network. Web pages, streaming and downloads that open several connections get the speed of all networks together, and if one network stops working, new connections use the others."/>
+              <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,10,0,0"
+                         Text="Built into NetSpeed Monitor, nothing else to install. It works through Windows' own proxy setting, so it covers all browsers, most apps and Windows itself (Windows Update, Microsoft Store). A few apps that ignore that setting, like some games, keep using one network. A single connection still uses one network. If NetSpeed Monitor stops for any reason, your normal settings are restored automatically."/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ========== AD BLOCKER ========== -->
+        <StackPanel x:Name="PageAdBlock" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource H1}" Text="Ad blocker"/>
+          <TextBlock Style="{StaticResource Sub}" Text="Blocks ad, tracker and malware websites for every browser and app on this PC."/>
+
+          <Border x:Name="AdAdminBar" Background="{DynamicResource WarnSoftBrush}" CornerRadius="8" Padding="16,12" Margin="0,18,0,0">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock Style="{StaticResource Icon}" Text="&#xE7BA;" Foreground="{DynamicResource WarnBrush}"/>
+              <TextBlock Grid.Column="1" Margin="12,0" VerticalAlignment="Center" TextWrapping="Wrap" Text="Blocking ads needs administrator rights."/>
+              <Button x:Name="AdAdminBtn" Grid.Column="2" Style="{StaticResource Btn}" Content="Restart as administrator"/>
+            </Grid>
+          </Border>
+
+          <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <Border x:Name="AdChip" Style="{StaticResource Chip}"><TextBlock Style="{StaticResource Icon}" Text="&#xEA18;" Foreground="{DynamicResource AccentBrush}"/></Border>
+              <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                <TextBlock Text="Block ads" FontWeight="SemiBold"/>
+                <TextBlock x:Name="AdStatus" Style="{StaticResource Caption}" Text="Off" TextWrapping="Wrap" TextTrimming="None" Margin="0,2,0,0"/>
+              </StackPanel>
+              <CheckBox x:Name="AdToggle" Grid.Column="2" Style="{StaticResource Toggle}"/>
+            </Grid>
+          </Border>
+
+          <TextBlock Style="{StaticResource Section}" Text="Blocklist"/>
+          <Border Style="{StaticResource Card}" Padding="0">
+            <StackPanel>
+              <Border Style="{StaticResource Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE8F1;" Width="24"/>
+                  <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Protection level"/>
+                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" TextTrimming="None"
+                               Text="Full: about 150,000 ad, tracker and malware domains (open-source StevenBlack list). Basic: a small built-in list, no download."/>
+                  </StackPanel>
+                  <Border Grid.Column="2" Style="{StaticResource SegHost}">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton x:Name="AdFull" Style="{StaticResource Seg}" Content="Full"/>
+                      <RadioButton x:Name="AdBasic" Style="{StaticResource Seg}" Content="Basic"/>
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource Row}" BorderThickness="0">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE896;" Width="24"/>
+                  <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Full list"/>
+                    <TextBlock x:Name="AdListInfo" Style="{StaticResource Caption}" Text="Not downloaded yet" TextWrapping="Wrap" TextTrimming="None"/>
+                  </StackPanel>
+                  <Button x:Name="AdUpdate" Grid.Column="2" Style="{StaticResource Btn}" Content="Update now"/>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Style="{StaticResource Section}" Text="My blocked domains"/>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,0,0,12"
+                         Text="Add any website or ad server to block it, for example ads.example.com. The www. version is blocked too."/>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBox x:Name="AdBlockInput" Style="{StaticResource Input}" Tag="Domain to block, e.g. ads.example.com"/>
+                <Button x:Name="AdBlockAdd" Grid.Column="1" Style="{StaticResource Accent}" Content="Block" Margin="8,0,0,0" MinWidth="90"/>
+              </Grid>
+              <TextBlock x:Name="AdBlockMsg" Foreground="{DynamicResource DangerBrush}" FontSize="12" Margin="2,6,0,0" Visibility="Collapsed"/>
+              <ItemsControl x:Name="AdBlockList" Margin="0,10,0,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="2,6">
+                      <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource IconBtn}" Uid="rm" Tag="{Binding}" Content="&#xE711;" ToolTip="Remove"/>
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE733;" FontSize="13" Foreground="{DynamicResource DangerBrush}" Margin="4,0,12,0"/>
+                        <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Style="{StaticResource Section}" Text="Allowed domains"/>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,0,0,12"
+                         Text="If a website or app stops working, add its domain here so it is never blocked."/>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBox x:Name="AdAllowInput" Style="{StaticResource Input}" Tag="Domain to allow, e.g. example.com"/>
+                <Button x:Name="AdAllowAdd" Grid.Column="1" Style="{StaticResource Btn}" Content="Allow" Margin="8,0,0,0" MinWidth="90"/>
+              </Grid>
+              <TextBlock x:Name="AdAllowMsg" Foreground="{DynamicResource DangerBrush}" FontSize="12" Margin="2,6,0,0" Visibility="Collapsed"/>
+              <ItemsControl x:Name="AdAllowList" Margin="0,10,0,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="2,6">
+                      <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource IconBtn}" Uid="rm" Tag="{Binding}" Content="&#xE711;" ToolTip="Remove"/>
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="13" Foreground="{DynamicResource GoodBrush}" Margin="4,0,12,0"/>
+                        <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+          <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="2,14,0,0"
+                     Text="Ads served from the same website as the content (for example YouTube video ads) cannot be blocked this way. Browsers that use their own built-in secure DNS may skip it."/>
+        </StackPanel>
+
+        <!-- ========== DNS ========== -->
+        <StackPanel x:Name="PageDns" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource H1}" Text="DNS"/>
+          <TextBlock Style="{StaticResource Sub}" Text="Choose which DNS servers Windows uses to find websites. A faster or filtering DNS can speed up browsing, block ads or improve privacy."/>
+
+          <Border x:Name="DnsAdminBar" Background="{DynamicResource WarnSoftBrush}" CornerRadius="8" Padding="16,12" Margin="0,18,0,0">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock Style="{StaticResource Icon}" Text="&#xE7BA;" Foreground="{DynamicResource WarnBrush}"/>
+              <TextBlock Grid.Column="1" Margin="12,0" VerticalAlignment="Center" TextWrapping="Wrap" Text="Changing DNS needs administrator rights."/>
+              <Button x:Name="DnsAdminBtn" Grid.Column="2" Style="{StaticResource Btn}" Content="Restart as administrator"/>
+            </Grid>
+          </Border>
+
+          <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <Border Style="{StaticResource Chip}"><TextBlock Style="{StaticResource Icon}" Text="&#xE774;" Foreground="{DynamicResource AccentBrush}"/></Border>
+              <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                <TextBlock Text="DNS in use now" FontWeight="SemiBold"/>
+                <TextBlock x:Name="DnsCurrent" Style="{StaticResource Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,2,0,0" Text="-"/>
+              </StackPanel>
+              <Button x:Name="DnsTest" Grid.Column="2" Style="{StaticResource Btn}">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xEC4A;" FontSize="13" Margin="0,0,8,0"/>
+                  <TextBlock x:Name="DnsTestText" Text="Test speed"/>
+                </StackPanel>
+              </Button>
+            </Grid>
+          </Border>
+
+          <TextBlock Style="{StaticResource Section}" Text="Choose a DNS"/>
+          <ItemsControl x:Name="DnsList">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <RadioButton Style="{StaticResource OptionCard}" GroupName="dnsChoice" IsChecked="{Binding Selected, Mode=TwoWay}">
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                        <Border Visibility="{Binding BadgeVis}" Background="{Binding BadgeBg}" CornerRadius="9" Padding="8,0" Margin="10,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding BadgeFg}"/>
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Desc}" Style="{StaticResource Caption}" FontSize="13" Margin="0,2,0,0" TextWrapping="Wrap" TextTrimming="None"/>
+                      <TextBlock Text="{Binding Addresses}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding Latency}" Foreground="{Binding LatencyBrush}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                  </Grid>
+                </RadioButton>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Border x:Name="DnsCustomPanel" Style="{StaticResource Card}" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock Text="Custom DNS servers" FontWeight="SemiBold"/>
+              <UniformGrid Columns="2" Margin="-4,10,-4,0">
+                <TextBox x:Name="DnsCustom1" Style="{StaticResource Input}" Tag="Preferred, e.g. 1.1.1.1" Margin="4,0"/>
+                <TextBox x:Name="DnsCustom2" Style="{StaticResource Input}" Tag="Alternate (optional)" Margin="4,0"/>
+              </UniformGrid>
+            </StackPanel>
+          </Border>
+
+          <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+            <Button x:Name="DnsApply" Style="{StaticResource Accent}" MinWidth="130" Height="38">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="13" Margin="0,0,8,0"/>
+                <TextBlock Text="Apply"/>
+              </StackPanel>
+            </Button>
+            <TextBlock x:Name="DnsMsg" VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
+          </StackPanel>
+          <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="2,14,0,0"
+                     Text="Applies to every connected network (Ethernet, Wi-Fi...). Choose Automatic to go back to your provider's DNS."/>
+        </StackPanel>
+
+        <!-- ========== SETTINGS ========== -->
+        <StackPanel x:Name="PageSettings" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource H1}" Text="Settings"/>
+
+          <TextBlock Style="{StaticResource Section}" Text="Taskbar"/>
+          <Border Style="{StaticResource Card}" Padding="0">
+            <StackPanel>
+              <Border Style="{StaticResource Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE7C4;" Width="24"/>
+                  <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Show speed on taskbar"/>
+                    <TextBlock Style="{StaticResource Caption}" Text="Live upload and download next to your taskbar icons. Click it to run a speed test." TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <CheckBox x:Name="SetShow" Grid.Column="2" Style="{StaticResource Toggle}"/>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE8B0;" Width="24"/>
+                  <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Position"/>
+                    <TextBlock Style="{StaticResource Caption}" Text="Which side of the taskbar the speed sits on." TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <Border Grid.Column="2" Style="{StaticResource SegHost}">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton x:Name="SetPosLeft" Style="{StaticResource Seg}" Content="Left"/>
+                      <RadioButton x:Name="SetPosRight" Style="{StaticResource Seg}" Content="Right (next to clock)"/>
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" Width="24"/>
+                  <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Lock position"/>
+                    <TextBlock Style="{StaticResource Caption}" Text="Keeps the speed fixed in its place. Turn off to drag it to the other side." TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <CheckBox x:Name="SetLock" Grid.Column="2" Style="{StaticResource Toggle}"/>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE9D9;" Width="24"/>
+                  <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Units"/>
+                    <TextBlock Style="{StaticResource Caption}" Text="Bytes (MB/s, like downloads) or bits (Mbps, like internet plans)." TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <Border Grid.Column="2" Style="{StaticResource SegHost}">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton x:Name="SetUnitsBytes" Style="{StaticResource Seg}" Content="MB/s"/>
+                      <RadioButton x:Name="SetUnitsBits" Style="{StaticResource Seg}" Content="Mbps"/>
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE790;" Width="24"/>
+                  <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Text colour"/>
+                    <TextBlock Style="{StaticResource Caption}" Text="Taskbar follows Windows light / dark mode automatically." TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <Border Grid.Column="2" Style="{StaticResource SegHost}">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton x:Name="SetColorAuto" Style="{StaticResource Seg}" Content="Taskbar"/>
+                      <RadioButton x:Name="SetColorWhite" Style="{StaticResource Seg}" Content="White"/>
+                      <RadioButton x:Name="SetColorBlack" Style="{StaticResource Seg}" Content="Black"/>
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE8D2;" Width="24"/>
+                  <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Text size"/>
+                    <TextBlock Style="{StaticResource Caption}" Text="Same as clock matches the Windows clock exactly." TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <Border Grid.Column="2" Style="{StaticResource SegHost}">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton x:Name="SetSizeSmall" Style="{StaticResource Seg}" Content="Smaller"/>
+                      <RadioButton x:Name="SetSizeClock" Style="{StaticResource Seg}" Content="Same as clock"/>
+                      <RadioButton x:Name="SetSizeLarge" Style="{StaticResource Seg}" Content="Larger"/>
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource Row}" BorderThickness="0">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE8CB;" Width="24"/>
+                  <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Coloured arrows"/>
+                    <TextBlock Style="{StaticResource Caption}" Text="Green download and orange upload arrows." TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <CheckBox x:Name="SetArrows" Grid.Column="2" Style="{StaticResource Toggle}"/>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Style="{StaticResource Section}" Text="App"/>
+          <Border Style="{StaticResource Card}" Padding="0">
+            <StackPanel>
+              <Border Style="{StaticResource Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE793;" Width="24"/>
+                  <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Theme"/>
+                    <TextBlock Style="{StaticResource Caption}" Text="System follows your Windows light / dark setting." TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <Border Grid.Column="2" Style="{StaticResource SegHost}">
+                    <StackPanel Orientation="Horizontal">
+                      <RadioButton x:Name="SetThemeSystem" Style="{StaticResource Seg}" Content="System"/>
+                      <RadioButton x:Name="SetThemeLight" Style="{StaticResource Seg}" Content="Light"/>
+                      <RadioButton x:Name="SetThemeDark" Style="{StaticResource Seg}" Content="Dark"/>
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE7E8;" Width="24"/>
+                  <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Start with Windows"/>
+                    <TextBlock Style="{StaticResource Caption}" Text="Starts in the background when you sign in." TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <CheckBox x:Name="SetStartup" Grid.Column="2" Style="{StaticResource Toggle}"/>
+                </Grid>
+              </Border>
+              <Border Style="{StaticResource Row}" BorderThickness="0">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xEA8F;" Width="24"/>
+                  <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Notifications"/>
+                    <TextBlock Style="{StaticResource Caption}" Text="Tell me when auto-switch changes the connection." TextWrapping="Wrap"/>
+                  </StackPanel>
+                  <CheckBox x:Name="SetNotify" Grid.Column="2" Style="{StaticResource Toggle}"/>
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ========== ABOUT ========== -->
+        <StackPanel x:Name="PageAbout" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource H1}" Text="About"/>
+          <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <Image x:Name="AboutLogo" Width="64" Height="64" VerticalAlignment="Top"/>
+              <StackPanel Grid.Column="1" Margin="18,0,0,0">
+                <TextBlock Text="NetSpeed Monitor" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold"/>
+                <TextBlock x:Name="AboutVersion" Style="{StaticResource Caption}" FontSize="13" Margin="0,2,0,0" Text="Version"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,12,0,0" Foreground="{DynamicResource MutedBrush}"
+                           Text="Live upload and download speed on your taskbar, an internet speed test for every connection, and automatic switching to the connection you prefer."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <TextBlock Style="{StaticResource Section}" Text="Created by"/>
+          <Border Style="{StaticResource Card}">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <Grid Width="104" Height="104" VerticalAlignment="Top">
+                <Ellipse Fill="{DynamicResource ControlBrush}"/>
+                <TextBlock x:Name="AvatarInitials" Text="RV" FontFamily="{StaticResource DisplayFont}" FontSize="32" FontWeight="SemiBold"
+                           Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Ellipse x:Name="AvatarEllipse" Stroke="{DynamicResource ControlBorderBrush}" StrokeThickness="2"/>
+              </Grid>
+              <StackPanel Grid.Column="1" Margin="22,4,0,0">
+                <TextBlock x:Name="CreditName" Text="Rahul Verma" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold"/>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE81D;" FontSize="13" Foreground="{DynamicResource MutedBrush}" Width="18"/>
+                  <TextBlock x:Name="CreditLocation" Margin="8,0,0,0" Foreground="{DynamicResource MutedBrush}" Text="Location"/>
+                </StackPanel>
+                <StackPanel x:Name="CreditCompanyRow" Orientation="Horizontal" Margin="0,6,0,0">
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE821;" FontSize="13" Foreground="{DynamicResource MutedBrush}" Width="18"/>
+                  <TextBlock x:Name="CreditCompany" Margin="8,0,0,0" Foreground="{DynamicResource MutedBrush}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                  <TextBlock Style="{StaticResource Icon}" Text="&#xE71B;" FontSize="13" Foreground="{DynamicResource MutedBrush}" Width="18"/>
+                  <Button x:Name="CreditGitHub" Style="{StaticResource Link}" Margin="8,0,0,0" Content="github.com"/>
+                </StackPanel>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <TextBlock Style="{StaticResource Section}" Text="Open source"/>
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock TextWrapping="Wrap" Text="NetSpeed Monitor is free and open-source software under the MIT License. You are free to use, study, modify and share it."/>
+              <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" TextTrimming="None" Margin="0,10,0,0"
+                         Text="Speed tests use Cloudflare's public speed test service (speed.cloudflare.com)."/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</Window>
